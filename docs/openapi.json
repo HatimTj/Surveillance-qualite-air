@@ -4,7 +4,7 @@
     "title": "Plateforme intelligente de surveillance de la qualité de l'air",
     "description": "\nPlateforme de collecte, validation, analyse et visualisation de mesures de\nqualité de l'air provenant de capteurs simulés.\n\n**Authentification**\n* Comptes humains (opérateur / administrateur) : `POST /api/v1/auth/login` puis en-tête `Authorization: Bearer <jeton>`.\n* Capteurs : en-tête `X-API-Key` contenant une clé propre à la station.\n\n**Lecture des résultats du service intelligent**\n\nLe système distingue trois notions :\n1. *plage plausible* - validité physique de la donnée (rejet en 422) ;\n2. *seuil métier* - dépassement réglementaire ou sanitaire, calcule par règle (fait certain) ;\n3. *anomalie statistique* - écart au comportement habituel de la station, estime par un modèle\n   (résultat incertain, accompagne d'un score, d'un niveau de confiance et de ses limites).\n\nUn score de confiance n'est jamais une certitude : les alertes d'anomalie demandent une vérification humaine.\n",
     "contact": {
-      "name": "Groupe 5 - Hatim Tajimi, Saad Belekbira, Houssam El Moutaqui"
+      "name": "Hatim Tajimi"
     },
     "license": {
       "name": "Usage pédagogique - EMSI Rabat"

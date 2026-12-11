@@ -73,7 +73,7 @@ app = FastAPI(
     version=settings.app_version,
     lifespan=lifespan,
     responses=REPONSES_ERREUR,
-    contact={"name": "Groupe 5 - Hatim Tajimi, Saad Belekbira, Houssam El Moutaqui"},
+    contact={"name": "Hatim Tajimi"},
     license_info={"name": "Usage pédagogique - EMSI Rabat"},
     openapi_tags=[
         {"name": "Authentification", "description": "Jetons JWT et gestion des comptes."},

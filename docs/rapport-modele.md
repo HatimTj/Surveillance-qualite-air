@@ -1,6 +1,6 @@
 # Rapport d'évaluation du composant intelligent
 
-Mini-projet 13 · Groupe 5 — Hatim Tajimi, Saad Belekbira, Houssam El Moutaqui
+Mini-projet 13 · Hatim Tajimi
 
 Reproduire ce rapport, chiffre pour chiffre :
 ```bash

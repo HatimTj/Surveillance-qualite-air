@@ -1,6 +1,6 @@
 # Scénario de démonstration
 
-Mini-projet 13 · Groupe 5 — Hatim Tajimi, Saad Belekbira, Houssam El Moutaqui
+Mini-projet 13 · Hatim Tajimi
 Durée visée : **13 min 30**, somme des durées annoncées ci-dessous. Pour tenir
 en 10 minutes, raccourcir les séquences 2, 6 et 8 — jamais les séquences 4 et 5,
 qui sont le cœur de la démonstration. Date de présentation : 23/12/2026.

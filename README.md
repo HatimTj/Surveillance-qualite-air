@@ -3,7 +3,7 @@
 **Mini-projet 13** — Développement d'applications intelligentes
 EMSI Rabat · 5IIR IADATA1 · Année universitaire 2026–2027 · Pr. Yassine Rhazali
 
-**Groupe 5** — Hatim Tajimi · Saad Belekbira · Houssam El Moutaqui
+Hatim Tajimi
 
 ---
 

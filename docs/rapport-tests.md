@@ -1,6 +1,6 @@
 # Rapport de tests
 
-Mini-projet 13 · Groupe 5 — Hatim Tajimi, Saad Belekbira, Houssam El Moutaqui
+Mini-projet 13 · Hatim Tajimi
 
 ```bash
 pytest                                        # suite complète

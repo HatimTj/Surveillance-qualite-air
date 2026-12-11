@@ -42,7 +42,7 @@ SORTIE_PDF = LIVRABLES / "rapport-technique.pdf"
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
-MEMBRES = "Hatim Tajimi · Saad Belekbira · Houssam El Moutaqui"
+MEMBRES = "Hatim Tajimi"
 TITRE = "Plateforme intelligente de surveillance de la qualité de l'air"
 
 

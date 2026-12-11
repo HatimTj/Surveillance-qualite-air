@@ -28,7 +28,7 @@ barre_laterale()
 
 st.title("Tableau de bord du réseau")
 st.caption(
-    "Mini-projet 13 · Plateforme intelligente de surveillance de la qualité de l'air · Hatim Tajimi, Saad Belekbira, Houssam El Moutaqui"
+    "Mini-projet 13 · Plateforme intelligente de surveillance de la qualité de l'air · Hatim Tajimi"
 )
 
 if not exiger_connexion():
