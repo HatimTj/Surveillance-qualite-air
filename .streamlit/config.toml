@@ -1,0 +1,17 @@
+# Theme clair par defaut : la palette des graphiques a ete validee face a un
+# fond blanc (#ffffff). Le code fournit aussi des valeurs propres au mode
+# sombre, utilisees automatiquement si vous basculez base = "dark".
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f9f9f9"
+textColor = "#191919"
+font = "sans serif"
+
+[server]
+headless = true
+port = 8501
+
+[browser]
+gatherUsageStats = false

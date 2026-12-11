@@ -1,0 +1,5058 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Plateforme intelligente de surveillance de la qualité de l'air",
+    "description": "\nPlateforme de collecte, validation, analyse et visualisation de mesures de\nqualité de l'air provenant de capteurs simulés.\n\n**Authentification**\n* Comptes humains (opérateur / administrateur) : `POST /api/v1/auth/login` puis en-tête `Authorization: Bearer <jeton>`.\n* Capteurs : en-tête `X-API-Key` contenant une clé propre à la station.\n\n**Lecture des résultats du service intelligent**\n\nLe système distingue trois notions :\n1. *plage plausible* - validité physique de la donnée (rejet en 422) ;\n2. *seuil métier* - dépassement réglementaire ou sanitaire, calcule par règle (fait certain) ;\n3. *anomalie statistique* - écart au comportement habituel de la station, estime par un modèle\n   (résultat incertain, accompagne d'un score, d'un niveau de confiance et de ses limites).\n\nUn score de confiance n'est jamais une certitude : les alertes d'anomalie demandent une vérification humaine.\n",
+    "contact": {
+      "name": "Groupe 5 - Hatim Tajimi, Saad Belekbira, Houssam El Moutaqui"
+    },
+    "license": {
+      "name": "Usage pédagogique - EMSI Rabat"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Obtenir un jeton JWT",
+        "operationId": "connexion_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeConnexion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_Jeton_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Profil du compte connecte",
+        "operationId": "profil_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_Profil_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/utilisateurs": {
+      "get": {
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Lister les comptes (administrateur)",
+        "operationId": "lister_utilisateurs_api_v1_auth_utilisateurs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_list_Profil__"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Créer un compte (administrateur)",
+        "operationId": "creer_utilisateur_api_v1_auth_utilisateurs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreationUtilisateur"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_Profil_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/stations": {
+      "get": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Lister les stations",
+        "operationId": "lister_api_v1_stations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "etat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(active|maintenance|inactive)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Etat"
+            }
+          },
+          {
+            "name": "zone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Zone"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_list_StationPublique__"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Créer une station (administrateur)",
+        "operationId": "creer_api_v1_stations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreationStation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_StationPublique_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stations/{code}": {
+      "get": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Consulter une station",
+        "operationId": "consulter_api_v1_stations__code__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_StationPublique_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Modifier une station (administrateur)",
+        "operationId": "modifier_api_v1_stations__code__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MiseAJourStation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_StationPublique_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stations/{code}/cles": {
+      "post": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Émettre une clé capteur (administrateur)",
+        "operationId": "creer_cle_api_v1_stations__code__cles_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreationCleCapteur"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_CleCapteurCreee_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Lister les clés d'une station (administrateur)",
+        "operationId": "lister_cles_api_v1_stations__code__cles_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_list_CleCapteurPublique__"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stations/{code}/cles/{cle_id}": {
+      "delete": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Révoquer une clé capteur (administrateur)",
+        "operationId": "revoquer_cle_api_v1_stations__code__cles__cle_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "cle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Cle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_CleRevoquee_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mesures": {
+      "post": {
+        "tags": [
+          "Mesures"
+        ],
+        "summary": "Recevoir une mesure d'un capteur (clé X-API-Key)",
+        "operationId": "recevoir_mesure_api_v1_mesures_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Clé propre au capteur, distincte des comptes humains.",
+              "title": "X-Api-Key"
+            },
+            "description": "Clé propre au capteur, distincte des comptes humains."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MesureEntrante"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_ResultatIngestion_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Mesures"
+        ],
+        "summary": "Rechercher les mesures par station et période",
+        "operationId": "rechercher_api_v1_mesures_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "station_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station Code"
+            }
+          },
+          {
+            "name": "debut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Borne inférieure sur l'horodatage (ISO 8601)",
+              "title": "Debut"
+            },
+            "description": "Borne inférieure sur l'horodatage (ISO 8601)"
+          },
+          {
+            "name": "fin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Borne supérieure sur l'horodatage (ISO 8601)",
+              "title": "Fin"
+            },
+            "description": "Borne supérieure sur l'horodatage (ISO 8601)"
+          },
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(ok|anomalie|depassement)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Statut"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "taille_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Taille Page"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_PageMesures_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mesures/lot": {
+      "post": {
+        "tags": [
+          "Mesures"
+        ],
+        "summary": "Recevoir un lot de mesures (clé X-API-Key)",
+        "description": "Traitement ligne à ligne : les mesures valides sont enregistrées, les lignes en erreur sont rapportees individuellement avec leur code.",
+        "operationId": "recevoir_lot_api_v1_mesures_lot_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Clé propre au capteur, distincte des comptes humains.",
+              "title": "X-Api-Key"
+            },
+            "description": "Clé propre au capteur, distincte des comptes humains."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LotMesures"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_ResultatLot_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mesures/{mesure_id}": {
+      "get": {
+        "tags": [
+          "Mesures"
+        ],
+        "summary": "Consulter une mesure",
+        "operationId": "consulter_api_v1_mesures__mesure_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mesure_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Mesure Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_MesurePublique_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alertes": {
+      "get": {
+        "tags": [
+          "Alertes"
+        ],
+        "summary": "Lister les alertes",
+        "operationId": "lister_api_v1_alertes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "station_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station Code"
+            }
+          },
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(ouverte|acquittee|cloturee)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Statut"
+            }
+          },
+          {
+            "name": "severite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(information|alerte|critique)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severite"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(seuil|anomalie)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "name": "debut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Debut"
+            }
+          },
+          {
+            "name": "fin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fin"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "taille_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Taille Page"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_PageAlertes_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alertes/{alerte_id}": {
+      "get": {
+        "tags": [
+          "Alertes"
+        ],
+        "summary": "Consulter une alerte",
+        "operationId": "consulter_api_v1_alertes__alerte_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alerte_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Alerte Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_AlertePublique_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Alertes"
+        ],
+        "summary": "Acquitter ou clôturer une alerte",
+        "operationId": "traiter_api_v1_alertes__alerte_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alerte_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Alerte Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionAlerte"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_AlertePublique_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/previsions": {
+      "post": {
+        "tags": [
+          "Prévisions"
+        ],
+        "summary": "Prévoir l'évolution d'un indicateur",
+        "operationId": "calculer_api_v1_previsions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandePrevision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enveloppe_ReponsePrevision_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/indicateurs": {
+      "get": {
+        "tags": [
+          "Indicateurs"
+        ],
+        "summary": "Agrégats du tableau de bord",
+        "operationId": "indicateurs_api_v1_indicateurs_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "station_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station Code"
+            }
+          },
+          {
+            "name": "debut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Debut"
+            }
+          },
+          {
+            "name": "fin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fin"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Indicateurs Api V1 Indicateurs Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/seuils": {
+      "get": {
+        "tags": [
+          "Indicateurs"
+        ],
+        "summary": "Plages plausibles, seuils métier et unités",
+        "operationId": "seuils_api_v1_seuils_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Seuils Api V1 Seuils Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/modele": {
+      "get": {
+        "tags": [
+          "Indicateurs"
+        ],
+        "summary": "État du composant intelligent",
+        "operationId": "etat_modele_api_v1_modele_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Etat Modele Api V1 Modele Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/modele/reentrainer": {
+      "post": {
+        "tags": [
+          "Indicateurs"
+        ],
+        "summary": "Réentraîner le détecteur sur l'historique (administrateur)",
+        "operationId": "reentrainer_api_v1_modele_reentrainer_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Reentrainer Api V1 Modele Reentrainer Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/journal": {
+      "get": {
+        "tags": [
+          "Indicateurs"
+        ],
+        "summary": "Journal des opérations sensibles (administrateur)",
+        "operationId": "journal_api_v1_journal_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Journal Api V1 Journal Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sante": {
+      "get": {
+        "tags": [
+          "Indicateurs"
+        ],
+        "summary": "Sonde de disponibilité",
+        "operationId": "sante_api_v1_sante_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Sante Api V1 Sante Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "Indicateurs"
+        ],
+        "summary": "Racine de l'API",
+        "operationId": "racine__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Racine  Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête mal formée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authentifié mais non autorise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource inexistante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit : doublon, code déjà pris ou transition interdite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Données non conformes aux règles de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Quota ou limite de débit dépassé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur interne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnveloppeErreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActionAlerte": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "acquitter",
+              "cloturer"
+            ],
+            "title": "Action"
+          },
+          "commentaire": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commentaire"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "ActionAlerte",
+        "example": {
+          "action": "acquitter",
+          "commentaire": "Vérification capteur planifiee"
+        }
+      },
+      "AlertePublique": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "station_id": {
+            "type": "integer",
+            "title": "Station Id"
+          },
+          "station_code": {
+            "type": "string",
+            "title": "Station Code"
+          },
+          "mesure_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mesure Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "severite": {
+            "type": "string",
+            "title": "Severite"
+          },
+          "indicateur": {
+            "type": "string",
+            "title": "Indicateur"
+          },
+          "valeur": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valeur"
+          },
+          "seuil": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seuil"
+          },
+          "unite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unite"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "occurrences": {
+            "type": "integer",
+            "title": "Occurrences"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "derniere_occurrence": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Derniere Occurrence"
+          },
+          "acquittee_par": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquittee Par"
+          },
+          "acquittee_le": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquittee Le"
+          },
+          "cloturee_par": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloturee Par"
+          },
+          "cloturee_le": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloturee Le"
+          },
+          "commentaire": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commentaire"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "station_id",
+          "station_code",
+          "mesure_id",
+          "type",
+          "severite",
+          "indicateur",
+          "valeur",
+          "seuil",
+          "unite",
+          "message",
+          "statut",
+          "occurrences",
+          "created_at",
+          "derniere_occurrence",
+          "acquittee_par",
+          "acquittee_le",
+          "cloturee_par",
+          "cloturee_le",
+          "commentaire"
+        ],
+        "title": "AlertePublique"
+      },
+      "CleCapteurCreee": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "station_code": {
+            "type": "string",
+            "title": "Station Code"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "prefixe": {
+            "type": "string",
+            "title": "Prefixe"
+          },
+          "cle": {
+            "type": "string",
+            "title": "Cle",
+            "description": "Valeur en clair affichée une seule fois : la base ne stocke qu'un hachage SHA-256."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "station_code",
+          "libelle",
+          "prefixe",
+          "cle"
+        ],
+        "title": "CleCapteurCreee"
+      },
+      "CleCapteurPublique": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "prefixe": {
+            "type": "string",
+            "title": "Prefixe"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "derniere_utilisation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derniere Utilisation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "libelle",
+          "prefixe",
+          "actif",
+          "created_at",
+          "derniere_utilisation"
+        ],
+        "title": "CleCapteurPublique"
+      },
+      "CleRevoquee": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "actif"
+        ],
+        "title": "CleRevoquee"
+      },
+      "CreationCleCapteur": {
+        "properties": {
+          "libelle": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 2,
+            "title": "Libelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "libelle"
+        ],
+        "title": "CreationCleCapteur"
+      },
+      "CreationStation": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Code"
+          },
+          "nom": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 2,
+            "title": "Nom"
+          },
+          "zone": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 2,
+            "title": "Zone"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "etat": {
+            "type": "string",
+            "pattern": "^(active|maintenance|inactive)$",
+            "title": "Etat",
+            "default": "active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "nom",
+          "zone"
+        ],
+        "title": "CreationStation",
+        "example": {
+          "code": "STA-RBT-01",
+          "etat": "active",
+          "latitude": 33.9935,
+          "longitude": -6.8498,
+          "nom": "Agdal - Avenue de France",
+          "zone": "Rabat / Agdal"
+        }
+      },
+      "CreationUtilisateur": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^(operateur|administrateur)$",
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password",
+          "role"
+        ],
+        "title": "CreationUtilisateur"
+      },
+      "DemandeConnexion": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "DemandeConnexion",
+        "example": {
+          "password": "Opérateur#2026",
+          "username": "operateur"
+        }
+      },
+      "DemandePrevision": {
+        "properties": {
+          "station_code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Station Code"
+          },
+          "indicateur": {
+            "type": "string",
+            "title": "Indicateur",
+            "default": "pm25"
+          },
+          "horizon_heures": {
+            "type": "integer",
+            "maximum": 72.0,
+            "minimum": 1.0,
+            "title": "Horizon Heures",
+            "default": 12
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "station_code"
+        ],
+        "title": "DemandePrevision",
+        "example": {
+          "horizon_heures": 12,
+          "indicateur": "pm25",
+          "station_code": "STA-RBT-01"
+        }
+      },
+      "DetailErreur": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "items": {},
+            "type": "array",
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "DetailErreur"
+      },
+      "EnveloppeErreur": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": false
+          },
+          "error": {
+            "$ref": "#/components/schemas/DetailErreur"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "EnveloppeErreur"
+      },
+      "Enveloppe_AlertePublique_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AlertePublique"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[AlertePublique]"
+      },
+      "Enveloppe_CleCapteurCreee_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CleCapteurCreee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[CleCapteurCreee]"
+      },
+      "Enveloppe_CleRevoquee_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CleRevoquee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[CleRevoquee]"
+      },
+      "Enveloppe_Jeton_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Jeton"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[Jeton]"
+      },
+      "Enveloppe_MesurePublique_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MesurePublique"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[MesurePublique]"
+      },
+      "Enveloppe_PageAlertes_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageAlertes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[PageAlertes]"
+      },
+      "Enveloppe_PageMesures_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageMesures"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[PageMesures]"
+      },
+      "Enveloppe_Profil_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Profil"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[Profil]"
+      },
+      "Enveloppe_ReponsePrevision_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReponsePrevision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[ReponsePrevision]"
+      },
+      "Enveloppe_ResultatIngestion_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultatIngestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[ResultatIngestion]"
+      },
+      "Enveloppe_ResultatLot_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultatLot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[ResultatLot]"
+      },
+      "Enveloppe_StationPublique_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StationPublique"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[StationPublique]"
+      },
+      "Enveloppe_list_CleCapteurPublique__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CleCapteurPublique"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[list[CleCapteurPublique]]"
+      },
+      "Enveloppe_list_Profil__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Profil"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[list[Profil]]"
+      },
+      "Enveloppe_list_StationPublique__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StationPublique"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Opération réalisée"
+          }
+        },
+        "type": "object",
+        "title": "Enveloppe[list[StationPublique]]"
+      },
+      "Jeton": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "expires_in",
+          "role",
+          "username"
+        ],
+        "title": "Jeton"
+      },
+      "LigneRejetee": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "horodatage": {
+            "type": "string",
+            "title": "Horodatage"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "horodatage",
+          "code",
+          "message"
+        ],
+        "title": "LigneRejetee"
+      },
+      "LotMesures": {
+        "properties": {
+          "mesures": {
+            "items": {
+              "$ref": "#/components/schemas/MesureEntrante"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Mesures"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mesures"
+        ],
+        "title": "LotMesures",
+        "example": {
+          "mesures": [
+            {
+              "co": 0.45,
+              "horodatage": "2026-12-10T06:00:00Z",
+              "humidite": 71.0,
+              "no2": 18.5,
+              "o3": 41.0,
+              "pm10": 22.8,
+              "pm25": 12.4,
+              "temperature": 16.2
+            },
+            {
+              "co": 0.61,
+              "horodatage": "2026-12-10T07:00:00Z",
+              "humidite": 68.0,
+              "no2": 26.9,
+              "o3": 47.5,
+              "pm10": 34.2,
+              "pm25": 19.7,
+              "temperature": 17.1
+            }
+          ]
+        }
+      },
+      "MesureEntrante": {
+        "properties": {
+          "station_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Code",
+            "description": "Optionnel. S'il est fourni, il doit correspondre à la station de la clé capteur."
+          },
+          "horodatage": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Horodatage",
+            "description": "Date et heure de la mesure (ISO 8601, UTC recommande)."
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 60.0,
+                "minimum": -40.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature"
+          },
+          "humidite": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidite"
+          },
+          "pm25": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pm25"
+          },
+          "pm10": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 2000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pm10"
+          },
+          "no2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No2"
+          },
+          "o3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 800.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "O3"
+          },
+          "co": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Co"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "horodatage"
+        ],
+        "title": "MesureEntrante",
+        "description": "Charge utile transmise par un capteur.",
+        "example": {
+          "co": 0.6,
+          "horodatage": "2026-12-10T08:00:00Z",
+          "humidite": 62.0,
+          "no2": 27.3,
+          "o3": 54.1,
+          "pm10": 38.0,
+          "pm25": 21.5,
+          "temperature": 18.4
+        }
+      },
+      "MesurePublique": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "station_id": {
+            "type": "integer",
+            "title": "Station Id"
+          },
+          "station_code": {
+            "type": "string",
+            "title": "Station Code"
+          },
+          "horodatage": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Horodatage"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature"
+          },
+          "humidite": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidite"
+          },
+          "pm25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pm25"
+          },
+          "pm10": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pm10"
+          },
+          "no2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No2"
+          },
+          "o3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "O3"
+          },
+          "co": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Co"
+          },
+          "aqi": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aqi"
+          },
+          "aqi_classe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aqi Classe"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "score_anomalie": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Anomalie"
+          },
+          "methode_anomalie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methode Anomalie"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "station_id",
+          "station_code",
+          "horodatage",
+          "temperature",
+          "humidite",
+          "pm25",
+          "pm10",
+          "no2",
+          "o3",
+          "co",
+          "aqi",
+          "aqi_classe",
+          "statut",
+          "score_anomalie",
+          "methode_anomalie",
+          "details",
+          "created_at"
+        ],
+        "title": "MesurePublique"
+      },
+      "MiseAJourStation": {
+        "properties": {
+          "nom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "etat": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(active|maintenance|inactive)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etat"
+          }
+        },
+        "type": "object",
+        "title": "MiseAJourStation"
+      },
+      "PageAlertes": {
+        "properties": {
+          "alertes": {
+            "items": {
+              "$ref": "#/components/schemas/AlertePublique"
+            },
+            "type": "array",
+            "title": "Alertes"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alertes",
+          "pagination"
+        ],
+        "title": "PageAlertes"
+      },
+      "PageMesures": {
+        "properties": {
+          "mesures": {
+            "items": {
+              "$ref": "#/components/schemas/MesurePublique"
+            },
+            "type": "array",
+            "title": "Mesures"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mesures",
+          "pagination"
+        ],
+        "title": "PageMesures"
+      },
+      "Pagination": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "taille_page": {
+            "type": "integer",
+            "title": "Taille Page"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "total_pages": {
+            "type": "integer",
+            "title": "Total Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "taille_page",
+          "total",
+          "total_pages"
+        ],
+        "title": "Pagination"
+      },
+      "Profil": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "role",
+          "actif"
+        ],
+        "title": "Profil"
+      },
+      "ReponsePrevision": {
+        "properties": {
+          "station_code": {
+            "type": "string",
+            "title": "Station Code"
+          },
+          "indicateur": {
+            "type": "string",
+            "title": "Indicateur"
+          },
+          "unite": {
+            "type": "string",
+            "title": "Unite"
+          },
+          "horizon_heures": {
+            "type": "integer",
+            "title": "Horizon Heures"
+          },
+          "methode": {
+            "type": "string",
+            "title": "Methode"
+          },
+          "fiabilite": {
+            "type": "string",
+            "title": "Fiabilite"
+          },
+          "previsions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Previsions"
+          },
+          "metriques": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metriques"
+          },
+          "limites": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limites"
+          }
+        },
+        "type": "object",
+        "required": [
+          "station_code",
+          "indicateur",
+          "unite",
+          "horizon_heures",
+          "methode",
+          "fiabilite",
+          "previsions",
+          "metriques",
+          "limites"
+        ],
+        "title": "ReponsePrevision"
+      },
+      "ResultatIngestion": {
+        "properties": {
+          "mesure": {
+            "$ref": "#/components/schemas/MesurePublique"
+          },
+          "depassements": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Depassements"
+          },
+          "anomalie": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Anomalie"
+          },
+          "alertes_creees": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Alertes Creees"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mesure",
+          "depassements",
+          "anomalie",
+          "alertes_creees"
+        ],
+        "title": "ResultatIngestion"
+      },
+      "ResultatLot": {
+        "properties": {
+          "soumises": {
+            "type": "integer",
+            "title": "Soumises"
+          },
+          "acceptees": {
+            "type": "integer",
+            "title": "Acceptees"
+          },
+          "rejetees": {
+            "type": "integer",
+            "title": "Rejetees"
+          },
+          "ids_mesures": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Ids Mesures"
+          },
+          "alertes_creees": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Alertes Creees"
+          },
+          "erreurs": {
+            "items": {
+              "$ref": "#/components/schemas/LigneRejetee"
+            },
+            "type": "array",
+            "title": "Erreurs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "soumises",
+          "acceptees",
+          "rejetees",
+          "ids_mesures",
+          "alertes_creees",
+          "erreurs"
+        ],
+        "title": "ResultatLot"
+      },
+      "StationPublique": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "zone": {
+            "type": "string",
+            "title": "Zone"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "etat": {
+            "type": "string",
+            "title": "Etat"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "nom",
+          "zone",
+          "latitude",
+          "longitude",
+          "etat",
+          "created_at"
+        ],
+        "title": "StationPublique"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Jeton JWT obtenu via POST /api/v1/auth/login",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Authentification",
+      "description": "Jetons JWT et gestion des comptes."
+    },
+    {
+      "name": "Stations",
+      "description": "Stations de mesure et clés capteur."
+    },
+    {
+      "name": "Mesures",
+      "description": "Collecte, validation et consultation des mesures."
+    },
+    {
+      "name": "Alertes",
+      "description": "Cycle de vie des alertes de seuil et d'anomalie."
+    },
+    {
+      "name": "Prévisions",
+      "description": "Prévision à court terme d'un indicateur."
+    },
+    {
+      "name": "Indicateurs",
+      "description": "Agrégats, référentiel de seuils, journal et santé."
+    }
+  ]
+}

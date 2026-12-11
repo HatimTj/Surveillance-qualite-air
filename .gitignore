@@ -1,0 +1,36 @@
+# --- Secrets : ne JAMAIS versionner ---------------------------------------
+.env
+.env.local
+data/cles_capteurs.json
+
+# --- Donnees generees ------------------------------------------------------
+data/*.db
+data/*.db-journal
+data/*.sqlite3
+data/models/
+data/mesures_simulees.csv
+
+# --- Environnements Python -------------------------------------------------
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Outils ----------------------------------------------------------------
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# --- Livrables : construits par les scripts, pas versionnes ----------------
+livrables/
+
+# --- Sujet du mini-projet (document de cours) ------------------------------
+*.pdf

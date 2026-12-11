@@ -1,0 +1,33 @@
+# Mini-projet 13 - Plateforme intelligente de surveillance de la qualite de l'air
+# EMSI Rabat - 5IIR IADATA1 - Groupe 5
+# Installation : pip install -r requirements.txt
+# Versions figees sur celles validees par la suite de tests (Python 3.12 a 3.14).
+
+# --- API REST -------------------------------------------------------------
+fastapi==0.167.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+
+# --- Securite -------------------------------------------------------------
+python-jose[cryptography]==3.5.0
+cryptography==51.0.1
+
+# --- Persistance ----------------------------------------------------------
+SQLAlchemy==2.1.10
+# SQLite est integre a Python. Pour PostgreSQL, ajouter : psycopg[binary]
+
+# --- Donnees et service intelligent ---------------------------------------
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+
+# --- Interface ------------------------------------------------------------
+streamlit==1.68.0
+plotly==7.2.0
+requests==2.34.2
+
+# --- Tests ----------------------------------------------------------------
+pytest==9.2.0
+httpx==0.29.0
